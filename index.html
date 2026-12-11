@@ -218,7 +218,7 @@ html.lenis,html.lenis body{height:auto}
     document.querySelectorAll(".split").forEach(function(t){
       split(t);
       gsap.from(t.querySelectorAll(".w"),{opacity:0,y:"0.6em",duration:.7,ease:"power3.out",stagger:.08,
-        scrollTrigger:{trigger:t,start:"top 88%",once:true}});
+        scrollTrigger:{trigger:t,start:"top 92%",end:"bottom top",toggleActions:"restart reset restart reset"}});
     });
     document.querySelectorAll("details").forEach(function(d){
       d.addEventListener("toggle",function(){setTimeout(function(){ScrollTrigger.refresh();if(lenis)lenis.resize()},450)});
@@ -230,10 +230,19 @@ html.lenis,html.lenis body{height:auto}
     var animate=Motion.animate, inView=Motion.inView;
     document.querySelectorAll(".card").forEach(function(c){
       var i=Array.prototype.indexOf.call(c.parentNode.children,c);
-      c.style.opacity=0;
+      animate(c,{opacity:0,y:28},{duration:0});
+      // muncul tiap kali masuk layar (scroll turun maupun naik)
       inView(c,function(){
-        animate(c,{opacity:[0,1],y:[28,0]},{duration:.6,delay:(i%3)*.08,ease:[.22,.8,.3,1]});
+        animate(c,{opacity:1,y:0},{duration:.6,delay:(i%3)*.08,ease:[.22,.8,.3,1]});
+        return function(){};
       },{amount:.2});
+      // reset cuma pas card udah keluar layar penuh, digeser menjauh dari layar biar nggak kedip
+      inView(c,function(){
+        return function(){
+          var atas=c.getBoundingClientRect().top<0;
+          animate(c,{opacity:0,y:atas?-28:28},{duration:0});
+        };
+      });
       function hov(up){return function(e){
         if(e.pointerType==="mouse") animate(c,{y:up?-5:0,scale:up?1.015:1},{type:"spring",stiffness:320,damping:22});
       }}
